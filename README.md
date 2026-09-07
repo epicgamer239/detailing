@@ -4,7 +4,7 @@ Astro site for **AJ Car Detailing** (Ashburn, VA).
 
 ## Live site
 
-**https://detailing.vercel.app** — production deploys from `main` on Vercel.
+**https://aj-car-detailing.vercel.app** — production deploys from `main` on Vercel.
 
 ## Run locally
 
