@@ -1,8 +1,5 @@
 # build output
-dist/
 .next/
-# generated types
-.astro/
 
 # raw Instagram downloads (curated media lives under public/images + public/videos)
 public/instagram-raw/
