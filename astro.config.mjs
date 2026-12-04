@@ -3,5 +3,6 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://aj-car-detailing.vercel.app',
+  site: 'https://ajcardetailz.com',
 });
+``

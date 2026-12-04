@@ -1,6 +1,6 @@
 # AJ Car Detailing
 
-Astro site for **AJ Car Detailing** (Ashburn, VA).
+Next.js site for **AJ Car Detailing** (Ashburn, VA).
 
 ## Live site
 
@@ -20,5 +20,6 @@ Connected to the GitHub repo — pushes to `main` deploy automatically on Vercel
 ## Notes
 
 - Phone: (703) 936-1803 · Email: ajcardetailz@gmail.com
-- Booking + forms are demo-only until real embeds are added
+- Quote requests post to ajcardetailz@gmail.com through FormSubmit. The first submission must be confirmed from that inbox.
+- There is no booking calendar and no payment.
 - Work media: `public/images/work` and `public/videos`
