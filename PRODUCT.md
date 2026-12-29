@@ -16,7 +16,7 @@ AJ Car Detailing’s site explains the work and the starting prices, then gets t
 
 ## Positioning
 
-A founder-run detailer in Ashburn, started in March 2026 by a 16-year-old who does the work. The offer is fewer jobs done carefully, with professional products, rather than a wash-bay menu. Published prices are starting prices. Paint correction and ceramic coating are quoted only after the car is inspected.
+A founder-run detailer in Ashburn, started in March 2026 by a 16-year-old who does the work. The offer is fewer jobs done carefully, with professional products, rather than a wash-bay menu. Published prices are starting prices. Each larger vehicle-size category adds $20. Paint correction is quoted only after the car is inspected. Smart Wash is monthly interior and exterior maintenance from $99 for customers who already bought an interior or exterior package.
 
 ## Operating Context
 
@@ -30,7 +30,8 @@ Leave these alone:
 
 - No online booking, deposits, booking fees, calendars, or required photo uploads.
 - Prices on the site are starting prices, not finals.
-- Paint correction and ceramic coating say an inspection is required.
+- Paint correction says an inspection is required.
+- Ceramic coating is not a current service and is not listed.
 - Do not publish the home street address.
 - Do not invent reviews, reviewer names, dates, statistics, or an Instagram profile. The only Instagram link on record is one post.
 - Do not write a license plate into alt text or copy.
@@ -43,10 +44,11 @@ The name is AJ Car Detailing. The logo leads. The bound colors are black, red, a
 ## Evidence on Hand
 
 - Work photos in `public/images/work`.
-- Google listing: 5.0 from 10 reviews. Only four short excerpts are approved for the site. No reviewer names or dates.
+- Google listing: 5.0 from 13 reviews. Only four short excerpts are approved for the site. No reviewer names or dates.
+- Hours: Monday–Friday 5:00 PM–9:00 PM. Saturday–Sunday 9:00 AM–9:00 PM.
 - Instagram: `https://www.instagram.com/p/DcC-QsAjYEq/` only.
 - Starting prices and included steps live in `src/data/site.ts`.
-- There is no confirmed before-and-after pair. The ceramic photo shows water beading on paint, not a confirmed coating job. Do not fill those gaps with made-up proof.
+- There is no confirmed before-and-after pair. Do not fill those gaps with made-up proof.
 
 ## Product Principles
 

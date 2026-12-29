@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Detailing FAQ | Pricing, Service Area, and Quotes",
-  description: "Answers about AJ Car Detailing’s service area, mobile detailing, starting prices, stains, pet hair, paint correction, and how quotes work.",
+  description: "Answers about AJ Car Detailing’s service area, mobile detailing, starting prices, stains, pet hair, paint correction, Smart Wash, hours, and how quotes work.",
   path: "/faq",
 });
 

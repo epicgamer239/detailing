@@ -11,8 +11,12 @@ export const business = {
   placeId: "ChIJP5ktxc-ZZkgR7e8YlZ8tsWE",
   instagram: "https://www.instagram.com/p/DcC-QsAjYEq/",
   googleRating: "5.0",
-  googleReviewCount: 10,
+  googleReviewCount: 13,
+  hoursWeekday: "Monday–Friday: 5:00 PM–9:00 PM",
+  hoursWeekend: "Saturday–Sunday: 9:00 AM–9:00 PM",
 };
+
+export const hoursLines = [business.hoursWeekday, business.hoursWeekend];
 
 export const googleProfileUrl = `https://www.google.com/maps/search/?api=1&query=AJ+Car+Detailing&query_place_id=${business.placeId}`;
 
@@ -30,10 +34,11 @@ const photoFocusByFile: Record<string, string> = {
   "work-12.jpg": "center 55%",
   "exterior-detail.jpg": "center 90%",
   "full-detail.jpg": "center 38%",
-  "ceramic-coating.jpg": "center 46%",
+  "paint-finish.jpg": "center 78%",
   "interior-detail.jpg": "center 46%",
   "hero-detail-03.jpg": "center 48%",
   "hero-main.jpg": "center 42%",
+  "on-site.jpg": "center 42%",
 };
 
 export function photoFocus(src: string) {
@@ -208,8 +213,8 @@ export const services: Service[] = [
     includes: premiumExteriorExtras,
     basedOn: "basic-exterior",
     category: "exterior",
-    image: "/images/work/paint-correction.jpg",
-    imageAlt: "Mercedes-Benz hood with sharp reflections after exterior finishing",
+    image: "/images/work/paint-finish.jpg",
+    imageAlt: "Water sitting across the hood of a blue sports car after exterior finishing",
     seoTitle: "Premium Exterior Detailing Fairfax County | Starting at $99",
     seoDescription:
       "Premium exterior detailing with decontamination, clay, and a three-month sealant. Starting at $99 across Loudoun and Fairfax County.",
@@ -227,8 +232,8 @@ export const services: Service[] = [
     includes: [],
     combines: ["premium-interior", "premium-exterior"],
     category: "package",
-    image: "/images/work/ceramic-coating.jpg",
-    imageAlt: "Finished paint with water beading across the hood of a blue sports car",
+    image: "/images/work/on-site.jpg",
+    imageAlt: "A driveway detail underway with interior vacuuming and wheel cleaning",
     seoTitle: "Premium In and Out Detail Northern Virginia | Starting at $249",
     seoDescription:
       "Premium in-and-out detailing combines deep interior restoration and exterior decontamination. Starting at $249. Free quote from AJ Car Detailing.",
@@ -257,29 +262,6 @@ export const services: Service[] = [
     seoDescription:
       "Paint correction in Loudoun and Fairfax County to reduce swirls, oxidation, and light scratches. Pricing follows an inspection. Request a custom quote.",
     cta: "Contact Us for a Custom Paint Correction Quote",
-    hasPage: true,
-  },
-  {
-    slug: "ceramic-coating",
-    name: "Ceramic Coating",
-    price: null,
-    summary: "Longer-term gloss and hydrophobic protection, quoted after inspection.",
-    description:
-      "Ceramic coatings provide longer-term paint protection while enhancing gloss and hydrophobic performance. They help protect against environmental contamination, UV exposure, road grime, bird droppings, and chemical exposure. The coating also makes routine maintenance easier by helping water and dirt release from the surface. Pricing is set with a personalized quote.",
-    includes: [
-      "Inspection to confirm the paint is ready for coating",
-      "Surface preparation before application",
-      "Coating applied for gloss and hydrophobic performance",
-      "Protection against UV, road grime, bird droppings, and chemical exposure",
-      "Easier routine washing after the coating has cured",
-    ],
-    category: "specialty",
-    image: "/images/work/ceramic-coating.jpg",
-    imageAlt: "Water beading on the hood of a blue sports car",
-    seoTitle: "Ceramic Coating Fairfax County | Custom Quote",
-    seoDescription:
-      "Ceramic coating for gloss and longer-term paint protection in Fairfax and Loudoun County. A personalized inspection and quote are required.",
-    cta: "Contact Us for a Custom Ceramic Coating Quote",
     hasPage: true,
   },
   {
@@ -354,15 +336,34 @@ export function includedGroups(service: Service): { title: string; items: string
   return groups;
 }
 
+export const SIZE_INCREMENT = 20;
+
 export const vehicles = [
-  { id: "sedan", label: "Sedan" },
-  { id: "coupe", label: "Coupe" },
-  { id: "hatchback", label: "Hatchback" },
-  { id: "small-suv", label: "Small SUV" },
-  { id: "large-suv", label: "Large SUV" },
-  { id: "truck", label: "Pickup Truck" },
-  { id: "minivan", label: "Minivan" },
+  { id: "sedan", label: "Sedan", sizeStep: 0, sizeLabel: "Compact" },
+  { id: "coupe", label: "Coupe", sizeStep: 0, sizeLabel: "Compact" },
+  { id: "hatchback", label: "Hatchback", sizeStep: 0, sizeLabel: "Compact" },
+  { id: "small-suv", label: "Small SUV", sizeStep: 1, sizeLabel: "Small SUV" },
+  { id: "large-suv", label: "Large SUV", sizeStep: 2, sizeLabel: "Large SUV" },
+  { id: "truck", label: "Pickup Truck", sizeStep: 3, sizeLabel: "Pickup Truck" },
+  { id: "minivan", label: "Minivan", sizeStep: 4, sizeLabel: "Minivan" },
 ] as const;
+
+export function vehicleById(id: string) {
+  return vehicles.find((vehicle) => vehicle.id === id);
+}
+
+export function startingPriceFor(base: number, vehicleId?: string | null) {
+  const vehicle = vehicleId ? vehicleById(vehicleId) : undefined;
+  return base + (vehicle?.sizeStep ?? 0) * SIZE_INCREMENT;
+}
+
+export const smartWash = {
+  slug: "smart-wash",
+  name: "Smart Wash Program",
+  price: 99,
+  summary:
+    "Recurring monthly interior and exterior maintenance for customers who have already purchased an interior or exterior detailing package.",
+};
 
 export const interiorCompare = [
   ...basicInteriorIncludes.map((name) => ({ name, basic: true, premium: true })),
@@ -389,7 +390,7 @@ export const towns: Town[] = [
     county: "Loudoun County",
     blurb: "Home base. Driveways across Ashburn Village, Broadlands, and Brambleton are regular stops.",
     detail:
-      "AJ Car Detailing is based in Ashburn. Interior, exterior, paint correction, and ceramic coating are available at your home or workplace, with starting prices published for the maintenance and premium packages.",
+      "AJ Car Detailing is based in Ashburn. Interior, exterior, and paint correction are available at your home or workplace, with starting prices published for the maintenance and premium packages.",
   },
   {
     slug: "leesburg",
@@ -405,7 +406,7 @@ export const towns: Town[] = [
     county: "Loudoun County",
     blurb: "Sterling sits a short drive from Ashburn and is covered with the rest of Loudoun County.",
     detail:
-      "Sterling details are mobile. Basic and premium packages, plus paint correction and ceramic coating by inspection, are available throughout the community.",
+      "Sterling details are mobile. Basic and premium packages, plus paint correction by inspection, are available throughout the community.",
   },
   {
     slug: "broadlands",
@@ -429,7 +430,7 @@ export const towns: Town[] = [
     county: "Loudoun County",
     blurb: "Lansdowne is covered with Leesburg and the rest of eastern Loudoun.",
     detail:
-      "Lansdowne customers get the same package menu: basic and premium interior, exterior, and in-and-out details, with paint correction and ceramic coating quoted after a look at the paint.",
+      "Lansdowne customers get the same package menu: basic and premium interior, exterior, and in-and-out details, with paint correction quoted after a look at the paint.",
   },
   {
     slug: "herndon",
@@ -445,7 +446,7 @@ export const towns: Town[] = [
     county: "Fairfax County",
     blurb: "Reston homes and offices along the Dulles corridor are inside the Fairfax County area.",
     detail:
-      "Reston detailing is mobile. Choose a published package or ask for paint correction and ceramic coating. Every request is answered with a personalized estimate, not an online booking.",
+      "Reston detailing is mobile. Choose a published package or ask for paint correction. Every request is answered with a personalized estimate, not an online booking.",
   },
   {
     slug: "great-falls",
@@ -470,7 +471,6 @@ export type GalleryCategory =
   | "interior"
   | "exterior"
   | "paint"
-  | "ceramic"
   | "before-after";
 
 export interface GalleryItem {
@@ -487,15 +487,6 @@ export interface GalleryItem {
   before?: string;
   after?: string;
 }
-
-export const galleryFilters: { id: GalleryCategory; label: string }[] = [
-  { id: "all", label: "All Projects" },
-  { id: "interior", label: "Interior Detailing" },
-  { id: "exterior", label: "Exterior Detailing" },
-  { id: "paint", label: "Paint Correction" },
-  { id: "ceramic", label: "Ceramic Coatings" },
-  { id: "before-after", label: "Before & After" },
-];
 
 export const gallery: GalleryItem[] = [
   {
@@ -596,10 +587,10 @@ export const gallery: GalleryItem[] = [
     title: "Water on paint",
     vehicle: "Sports car",
     service: "Exterior finish",
-    description: "Water sitting on finished blue paint. Ceramic coating projects will be labeled here once a coated vehicle is photographed as a coating job.",
-    category: "ceramic",
-    categories: ["all", "exterior", "ceramic"],
-    image: "/images/work/ceramic-coating.jpg",
+    description: "Water sitting on finished blue paint after exterior work.",
+    category: "exterior",
+    categories: ["all", "exterior"],
+    image: "/images/work/paint-finish.jpg",
     alt: "Water droplets on the hood of a blue sports car",
   },
   {
@@ -615,9 +606,39 @@ export const gallery: GalleryItem[] = [
   },
 ];
 
+const hasBeforeAfter = gallery.some((item) => Boolean(item.before && item.after));
+
+export const galleryFilters: { id: GalleryCategory; label: string }[] = [
+  { id: "all", label: "All Projects" },
+  { id: "interior", label: "Interior Detailing" },
+  { id: "exterior", label: "Exterior Detailing" },
+  { id: "paint", label: "Paint Correction" },
+  ...(hasBeforeAfter ? [{ id: "before-after" as const, label: "Before & After" }] : []),
+];
+
 export const homeGallery = ["mercedes-hood", "palisade-cabin", "silver-sedan", "driveway"].map(
   (id) => gallery.find((item) => item.id === id)!,
 );
+
+export const workClips = [
+  { src: "/videos/work-01.mp4", poster: "/images/work/work-01.jpg", label: "Mercedes Gloss" },
+  { src: "/videos/work-02.mp4", poster: "/images/work/work-02.jpg", label: "Palisade Interior" },
+  { src: "/videos/work-03.mp4", poster: "/images/work/work-03.jpg", label: "Mobile Exterior" },
+  { src: "/videos/work-04.mp4", poster: "/images/work/work-04.jpg", label: "Odyssey Cabin" },
+  { src: "/videos/work-05.mp4", poster: "/images/work/work-05.jpg", label: "Range Rover Gloss" },
+  { src: "/videos/work-06.mp4", poster: "/images/work/work-06.jpg", label: "Leather Care" },
+  { src: "/videos/work-07.mp4", poster: "/images/work/work-07.jpg", label: "Tesla Interior" },
+  { src: "/videos/work-08.mp4", poster: "/images/work/work-08.jpg", label: "Lexus Interior" },
+  { src: "/videos/work-09.mp4", poster: "/images/work/work-09.jpg", label: "Interior Finish" },
+  { src: "/videos/work-10.mp4", poster: "/images/work/work-10.jpg", label: "Stain Removal" },
+  { src: "/videos/work-11.mp4", poster: "/images/work/work-11.jpg", label: "Sedan Exterior" },
+  { src: "/videos/work-12.mp4", poster: "/images/work/work-12.jpg", label: "Cabin Reset" },
+];
+
+export const quoteServices = [
+  ...pageServices.map((service) => ({ slug: service.slug, name: service.name })),
+  { slug: smartWash.slug, name: smartWash.name },
+];
 
 export const reviewExcerpts = [
   { theme: "Professional", quote: "Very professional…" },
@@ -630,7 +651,7 @@ export const processSteps = [
   {
     n: "01",
     title: "Request a Free Quote",
-    text: "Send your name, vehicle, and the service you want. Call, email, or use the quote form. Nothing is charged and nothing is booked online.",
+    text: "Send your name, city, vehicle, and the service you want. Call, email, or use the quote form. Nothing is charged and nothing is booked online.",
   },
   {
     n: "02",
@@ -672,7 +693,7 @@ export const hotspots = [
   {
     id: "paint",
     title: "Exterior paint",
-    text: "Washing, decontamination, paint correction, and ceramic coatings.",
+    text: "Washing, decontamination, and paint correction.",
     image: "/images/work/paint-correction.jpg",
     alt: "Mercedes-Benz paint with deep reflections",
   },
@@ -701,7 +722,7 @@ export const hotspots = [
     id: "glass",
     title: "Glass",
     text: "Interior and exterior glass cleaning, included with the interior and exterior packages.",
-    image: "/images/work/ceramic-coating.jpg",
+    image: "/images/work/paint-finish.jpg",
     alt: "Hood and windshield area of a blue sports car",
   },
 ];
@@ -726,7 +747,7 @@ export const faqs: Faq[] = [
   {
     group: "General Questions",
     q: "How long does a typical detail take?",
-    a: "It depends on the vehicle, its condition, and the package. Maintenance details are planned as a single visit. Paint correction and ceramic coating take longer and are timed after the paint is inspected. The quote includes a time estimate.",
+    a: "It depends on the vehicle, its condition, and the package. Maintenance details are planned as a single visit. Paint correction takes longer and is timed after the paint is inspected. The quote includes a time estimate.",
   },
   {
     group: "General Questions",
@@ -736,17 +757,17 @@ export const faqs: Faq[] = [
   {
     group: "General Questions",
     q: "Do you detail SUVs, trucks, and larger vehicles?",
-    a: "Yes. Sedans, coupes, hatchbacks, small and large SUVs, pickup trucks, and minivans are all accepted. Published prices are starting prices. Larger vehicles are confirmed in the personalized estimate.",
+    a: "Yes. Sedans, coupes, hatchbacks, small and large SUVs, pickup trucks, and minivans are all accepted. Published starting prices are for a sedan, coupe, or hatchback. Each larger size category adds $20, and the personalized estimate confirms the final number.",
   },
   {
     group: "Pricing Questions",
     q: "Are the listed prices final?",
-    a: "No. Every package price on this site is a starting price, not a guaranteed final price. Paint correction and ceramic coating are quoted only after an inspection.",
+    a: "No. Every package price on this site is a starting price, not a guaranteed final price. Each larger vehicle-size category adds $20 to the published starting price. Paint correction is quoted only after an inspection.",
   },
   {
     group: "Pricing Questions",
     q: "Why might my vehicle cost more than the starting price?",
-    a: "Size, condition, heavy soil, pet hair, and stains change how long the job takes. Add-on services are priced with the quote. The estimate you receive after the request is the price to rely on.",
+    a: "The published starting price is for a sedan, coupe, or hatchback. Each larger size category adds $20: small SUV, large SUV, pickup truck, then minivan. Condition, heavy soil, pet hair, and stains can still change the final quote. Add-on services are priced with the quote. The estimate you receive after the request is the price to rely on.",
   },
   {
     group: "Pricing Questions",
@@ -760,8 +781,18 @@ export const faqs: Faq[] = [
   },
   {
     group: "Service Questions",
-    q: "What is the difference between wax, sealant, and ceramic coating?",
-    a: "Basic Exterior finishes with a one-month wax. Premium Exterior finishes with a three-month paint sealant after decontamination and clay. Ceramic coating is a longer-term layer for gloss and hydrophobic protection. It is quoted after an inspection, not sold at a fixed package price.",
+    q: "What is the difference between wax and sealant?",
+    a: "Basic Exterior finishes with a one-month wax. Premium Exterior finishes with a three-month paint sealant after decontamination and clay.",
+  },
+  {
+    group: "Service Questions",
+    q: "What is the Smart Wash Program?",
+    a: "Smart Wash is recurring monthly interior and exterior maintenance for customers who have already purchased an interior or exterior detailing package. Pricing starts at $99 per month. Ask about it on the quote form, by phone, or by email.",
+  },
+  {
+    group: "General Questions",
+    q: "What are your hours?",
+    a: "Monday–Friday: 5:00 PM–9:00 PM. Saturday–Sunday: 9:00 AM–9:00 PM.",
   },
   {
     group: "Service Questions",
@@ -781,7 +812,7 @@ export const faqs: Faq[] = [
   {
     group: "Quote Questions",
     q: "How do I request a quote?",
-    a: "Use the quote form on the contact page, call (703) 936-1803, or email ajcardetailz@gmail.com. Tell us the vehicle and the service. There is no payment, deposit, or calendar on this website.",
+    a: "Use the quote form on the contact page, call (703) 936-1803, or email ajcardetailz@gmail.com. Tell us the city, the vehicle, and the service. There is no payment, deposit, or calendar on this website.",
   },
   {
     group: "Quote Questions",

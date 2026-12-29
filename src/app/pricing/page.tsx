@@ -1,12 +1,24 @@
 import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
-import { addons, exteriorCompare, interiorCompare, pageServices, photoFocus, priceLabel, quoteDisclaimer, services, vehicles } from "@/data/site";
+import {
+  SIZE_INCREMENT,
+  addons,
+  exteriorCompare,
+  interiorCompare,
+  pageServices,
+  photoFocus,
+  priceLabel,
+  quoteDisclaimer,
+  services,
+  smartWash,
+  vehicles,
+} from "@/data/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Detailing Prices in Ashburn VA | Starting Packages",
-  description: "Starting prices for basic and premium interior, exterior, and in-and-out details. Paint correction and ceramic coating are custom quotes.",
+  description: "Starting prices for basic and premium interior, exterior, and in-and-out details. Each larger vehicle-size category adds $20. Paint correction is a custom quote.",
   path: "/pricing",
 });
 
@@ -18,16 +30,22 @@ const tables = [
 export default function PricingPage() {
   const priced = pageServices.filter((service) => service.category !== "specialty");
   const custom = pageServices.filter((service) => service.price == null);
-  const prices = Object.fromEntries(services.filter((service) => service.category !== "addon").map((service) => [service.slug, service.price]));
-  const names = Object.fromEntries(services.map((service) => [service.slug, service.name]));
+  const prices = Object.fromEntries([
+    ...services.filter((service) => service.category !== "addon").map((service) => [service.slug, service.price]),
+    [smartWash.slug, smartWash.price],
+  ]);
+  const names = Object.fromEntries([
+    ...services.map((service) => [service.slug, service.name]),
+    [smartWash.slug, smartWash.name],
+  ]);
 
   return (
     <main id="main">
       <PageHero
         title="Starting prices."
         accent="Not a final quote."
-        lead="The number on a package is where the estimate starts. Paint correction and ceramic coating are priced after the vehicle is inspected."
-        image="/images/work/ceramic-coating.jpg"
+        lead="The number on a package is where the estimate starts for a sedan, coupe, or hatchback. Each larger vehicle-size category adds $20. Paint correction is priced after the vehicle is inspected."
+        image="/images/work/full-detail.jpg"
         imageAlt=""
       />
       <section className="section services">
@@ -60,6 +78,11 @@ export default function PricingPage() {
               </Link>
             ))}
           </div>
+          <div className="addon-row" id="smart-wash" style={{ marginTop: 28 }}>
+            <h3>{smartWash.name}</h3>
+            <p>{smartWash.summary} Starting at ${smartWash.price} per month. Each larger vehicle-size category adds ${SIZE_INCREMENT}.</p>
+            <Link className="btn btn--outline-dark" href="/contact?services=smart-wash">Ask About Smart Wash</Link>
+          </div>
           <div style={{ marginTop: 28 }}>
             {addons.map((service) => (
               <div className="addon-row" id={service.slug} key={service.slug}>
@@ -82,6 +105,7 @@ export default function PricingPage() {
             <button type="button" className="tab is-active" data-compare-tab="interior" role="tab" aria-selected="true">Interior</button>
             <button type="button" className="tab" data-compare-tab="exterior" role="tab" aria-selected="false">Exterior</button>
           </div>
+          <p className="compare-scroll-hint">Swipe sideways to compare Basic and Premium.</p>
           {tables.map((table, index) => (
             <div className={`compare compare-panel${index === 0 ? " is-active" : ""}`} data-compare-panel={table.id} role="tabpanel" key={table.id}>
               <table>
@@ -112,7 +136,7 @@ export default function PricingPage() {
         <div className="container">
           <div className="section-head">
             <h2>See a starting price.</h2>
-            <p className="section-head__lead">{quoteDisclaimer} Paint correction and ceramic coating stay on a custom quote until the vehicle is inspected.</p>
+            <p className="section-head__lead">{quoteDisclaimer} Sedan, coupe, and hatchback use the published package price. Each larger size category adds ${SIZE_INCREMENT}. Paint correction stays on a custom quote until the vehicle is inspected.</p>
           </div>
           <form className="estimator" data-estimator data-prices={JSON.stringify(prices)} data-names={JSON.stringify(names)} action="/contact" method="get">
             <div>
@@ -122,7 +146,7 @@ export default function PricingPage() {
                   {vehicles.map((vehicle) => (
                     <label className="choice" key={vehicle.id}>
                       <input type="radio" name="vehicle" value={vehicle.id} data-label={vehicle.label} required />
-                      <span>{vehicle.label}</span>
+                      <span>{vehicle.label}{vehicle.sizeStep ? ` · +$${vehicle.sizeStep * SIZE_INCREMENT}` : ""}</span>
                     </label>
                   ))}
                 </div>
@@ -136,6 +160,10 @@ export default function PricingPage() {
                       <span>{service.name}</span>
                     </label>
                   ))}
+                  <label className="choice">
+                    <input type="radio" name="services" value={smartWash.slug} required />
+                    <span>{smartWash.name}</span>
+                  </label>
                 </div>
               </fieldset>
               <fieldset>
@@ -153,7 +181,7 @@ export default function PricingPage() {
             <div className="estimator__result">
               <p>Estimate only. Not a final quote.</p>
               <h3 data-estimate-price>Select a service</h3>
-              <p data-estimate-detail>Starting prices use the published package rates. Larger vehicles are confirmed when you get the personal estimate.</p>
+              <p data-estimate-detail>Starting prices use the published package rates. Each larger vehicle-size category adds ${SIZE_INCREMENT}.</p>
               <p>{quoteDisclaimer}</p>
               <button type="submit" className="btn btn--accent btn--large">Get a Free Quote</button>
             </div>

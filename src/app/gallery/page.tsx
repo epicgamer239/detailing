@@ -4,7 +4,7 @@ import { gallery, galleryFilters, photoFocus } from "@/data/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Detailing Gallery | Before and After | AJ Car Detailing",
+  title: "Detailing Gallery | AJ Car Detailing",
   description: "Photos and video of vehicles detailed by AJ Car Detailing in Ashburn, Loudoun County, and Fairfax County.",
   path: "/gallery",
   image: "/images/work/paint-correction.jpg",
@@ -65,7 +65,11 @@ export default function GalleryPage() {
                   data-caption={`${item.vehicle}. ${item.service}. ${item.description}`}
                   key={item.id}
                 >
-                  <img src={item.image} alt={item.alt} width={900} height={1600} loading="lazy" style={{ objectPosition: photoFocus(item.image) }} />
+                  {item.video ? (
+                    <video src={item.video} poster={item.image} muted loop playsInline preload="metadata" data-inview-play aria-label={item.alt} />
+                  ) : (
+                    <img src={item.image} alt={item.alt} width={900} height={1600} loading="lazy" style={{ objectPosition: photoFocus(item.image) }} />
+                  )}
                   <span className="work-card__caption">
                     <span className="work-card__label">{item.vehicle}</span>
                     <span className="work-card__label">{item.service}</span>

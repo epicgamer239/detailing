@@ -1,4 +1,4 @@
-import { addons, business, pageServices, quoteDisclaimer, vehicles } from "@/data/site";
+import { addons, business, quoteDisclaimer, quoteServices, vehicles } from "@/data/site";
 
 export function QuoteForm() {
   return (
@@ -33,10 +33,17 @@ export function QuoteForm() {
           </div>
         </div>
 
-        <div className="field">
-          <label htmlFor="email">Email Address <span aria-hidden="true">*</span></label>
-          <input id="email" name="Email Address" type="email" autoComplete="email" required data-validate="email" />
-          <p className="field__error" data-error-for="email" />
+        <div className="form-row">
+          <div className="field">
+            <label htmlFor="email">Email Address <span aria-hidden="true">*</span></label>
+            <input id="email" name="Email Address" type="email" autoComplete="email" required data-validate="email" />
+            <p className="field__error" data-error-for="email" />
+          </div>
+          <div className="field">
+            <label htmlFor="city">City <span aria-hidden="true">*</span></label>
+            <input id="city" name="City" type="text" autoComplete="address-level2" placeholder="Ashburn" required data-validate="city" />
+            <p className="field__error" data-error-for="city" />
+          </div>
         </div>
 
         <div className="form-row form-row--3">
@@ -70,7 +77,7 @@ export function QuoteForm() {
         <fieldset className="field" data-service-group>
           <legend>Service Interested In <span aria-hidden="true">*</span></legend>
           <div className="checks">
-            {pageServices.map((service) => (
+            {quoteServices.map((service) => (
               <label className="check" key={service.slug}>
                 <input type="checkbox" name="Service Interested In" value={service.name} data-service={service.slug} />
                 <span>{service.name}</span>

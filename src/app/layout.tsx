@@ -67,7 +67,21 @@ const jsonLd = {
     { "@type": "AdministrativeArea", name: "Fairfax County, Virginia" },
   ],
   sameAs: [googleProfileUrl],
-  description: "Premium auto detailing in Ashburn, Virginia. Interior, exterior, paint correction, and ceramic coating for Loudoun County and Fairfax County.",
+  description: "Premium auto detailing in Ashburn, Virginia. Interior, exterior, and paint correction for Loudoun County and Fairfax County.",
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "17:00",
+      closes: "21:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday", "Sunday"],
+      opens: "09:00",
+      closes: "21:00",
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

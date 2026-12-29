@@ -30,7 +30,8 @@ export function PageHero({
     src.includes("full-detail") ? "center 32%" :
     src.includes("hero-main") ? "center 42%" :
     src.includes("hero-detail") || src.includes("work-03") ? "center 48%" :
-    src.includes("ceramic") ? "center 46%" :
+    src.includes("paint-finish") ? "center 78%" :
+    src.includes("on-site") ? "center 42%" :
     "center 40%"
   );
 
@@ -38,7 +39,7 @@ export function PageHero({
     <section className="page-hero" aria-label={title} style={{ "--hero-focus": heroFocus } as CSSProperties}>
       <div className="page-hero__media">
         {video ? (
-          <video data-src={video} poster={poster} autoPlay muted loop playsInline preload="none" aria-hidden="true" style={{ objectPosition: heroFocus }} />
+          <video src={video} poster={poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" data-autoplay-video style={{ objectPosition: heroFocus }} />
         ) : image ? (
           <img src={image} alt={imageAlt} width={1600} height={900} style={{ objectPosition: heroFocus }} />
         ) : null}

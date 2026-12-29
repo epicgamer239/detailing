@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Google Reviews | AJ Car Detailing Ashburn VA",
-  description: "AJ Car Detailing is listed at 5.0 on Google from 10 reviews. Read the full reviews on the Google Business Profile.",
+  description: "AJ Car Detailing is listed at 5.0 on Google from 13 reviews. Read the full reviews on the Google Business Profile.",
   path: "/reviews",
 });
 

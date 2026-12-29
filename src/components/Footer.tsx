@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HoursList } from "@/components/HoursList";
 import { business, googleProfileUrl, pageServices } from "@/data/site";
 
 export function Footer() {
@@ -62,6 +63,10 @@ export function Footer() {
               </li>
               <li className="footer__contact-item">
                 <a href={googleProfileUrl} className="footer__link" target="_blank" rel="noopener noreferrer">Google Business Profile</a>
+              </li>
+              <li className="footer__contact-item footer__hours">
+                <span className="footer__heading">Hours</span>
+                <HoursList className="footer__hours-list" />
               </li>
             </ul>
           </div>

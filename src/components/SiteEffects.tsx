@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { quoteDisclaimer } from "@/data/site";
+import { SIZE_INCREMENT, quoteDisclaimer, startingPriceFor, vehicleById } from "@/data/site";
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,6 +45,15 @@ function prefillQuote() {
   }
 }
 
+function revealVisible() {
+  document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom > 40 && rect.top < window.innerHeight - 24) {
+      el.classList.add("is-visible");
+    }
+  });
+}
+
 function initReveal(signal: AbortSignal) {
   const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
   if (!els.length || prefersReducedMotion()) {
@@ -59,21 +68,64 @@ function initReveal(signal: AbortSignal) {
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    { threshold: 0.01, rootMargin: "80px 0px 80px 0px" },
   );
   els.forEach((el) => observer.observe(el));
+  revealVisible();
+  window.addEventListener("scroll", revealVisible, { passive: true, signal });
+  window.addEventListener("resize", revealVisible, { signal });
   signal.addEventListener("abort", () => observer.disconnect());
+}
+
+function prepareVideo(video: HTMLVideoElement) {
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute("muted", "");
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  if (!video.getAttribute("src") && video.dataset.src) {
+    video.src = video.dataset.src;
+    video.load();
+  }
+}
+
+function playVideo(video: HTMLVideoElement) {
+  prepareVideo(video);
+  return video.play().catch(() => {});
 }
 
 function initHeroVideo() {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  document.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((video) => {
-    if (prefersReducedMotion() || saveData) return;
-    if (!video.getAttribute("src")) {
-      video.src = video.dataset.src || "";
-      video.load();
+  document.querySelectorAll<HTMLVideoElement>("video[data-src], video[data-autoplay-video], video[autoplay], .hero__video, .page-hero video").forEach((video) => {
+    prepareVideo(video);
+    if (prefersReducedMotion() || saveData) {
+      video.pause();
+      return;
     }
-    video.play().catch(() => {});
+    void playVideo(video);
+  });
+}
+
+function initInviewVideos(signal: AbortSignal) {
+  const videos = [...document.querySelectorAll<HTMLVideoElement>("video[data-inview-play]")];
+  if (!videos.length) return;
+  videos.forEach(prepareVideo);
+  if (prefersReducedMotion()) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) void playVideo(video);
+        else video.pause();
+      });
+    },
+    { threshold: 0.35 },
+  );
+  videos.forEach((video) => observer.observe(video));
+  signal.addEventListener("abort", () => {
+    observer.disconnect();
+    videos.forEach((video) => video.pause());
   });
 }
 
@@ -117,7 +169,7 @@ function initEstimator(signal: AbortSignal) {
     if (!priceEl || !detailEl) return;
     if (!service) {
       priceEl.textContent = "Select a service";
-      detailEl.textContent = "Starting prices use the published package rates. No vehicle-size surcharge is added here, because none has been published. Larger vehicles are confirmed in the personal estimate.";
+      detailEl.textContent = "Starting prices use the published package rates. Sedan, coupe, and hatchback keep that price. Each larger vehicle-size category adds $20.";
       return;
     }
     const price = data[service.value];
@@ -130,8 +182,17 @@ function initEstimator(signal: AbortSignal) {
       detailEl.textContent = `${names[service.value] || "This service"} for a ${vehicleLabel} needs a personalized inspection before a price can be given.${addonText}`;
       return;
     }
-    priceEl.textContent = `$${price}`;
-    detailEl.textContent = `Estimated starting price for ${names[service.value] || "this package"} on a ${vehicleLabel}. This is the published starting price, not a size-adjusted total.${addonText}`;
+    if (!vehicle) {
+      priceEl.textContent = `From $${price}`;
+      detailEl.textContent = `Select a vehicle to see the starting price for ${names[service.value] || "this package"}. Each larger size category adds $${SIZE_INCREMENT}.${addonText}`;
+      return;
+    }
+    const adjusted = startingPriceFor(price, vehicle.value);
+    const step = vehicleById(vehicle.value)?.sizeStep ?? 0;
+    priceEl.textContent = `$${adjusted}`;
+    detailEl.textContent = step
+      ? `Estimated starting price for ${names[service.value] || "this package"} on a ${vehicleLabel}. The published package price is $${price}, plus $${step * SIZE_INCREMENT} for this vehicle-size category.${addonText}`
+      : `Estimated starting price for ${names[service.value] || "this package"} on a ${vehicleLabel}. Sedan, coupe, and hatchback use the published package price.${addonText}`;
   };
   form.addEventListener("change", render, { signal });
   render();
@@ -154,6 +215,7 @@ function validateField(input: HTMLInputElement | HTMLTextAreaElement | HTMLSelec
     if (!/^\d{4}$/.test(value) || year < 1980 || year > max) message = `Enter a year between 1980 and ${max}.`;
   }
   if (kind === "text" && value.length < 2) message = "This field is required.";
+  if (kind === "city" && value.length < 2) message = "Enter your city.";
   input.setAttribute("aria-invalid", message ? "true" : "false");
   const error = input.parentElement?.querySelector<HTMLElement>(".field__error");
   if (error) error.textContent = message;
@@ -241,7 +303,10 @@ function renderLightbox() {
     el.poster = image;
     el.controls = true;
     el.autoplay = true;
+    el.muted = true;
     el.playsInline = true;
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
     stage.appendChild(el);
   } else {
     const img = document.createElement("img");
@@ -290,6 +355,16 @@ function onClick(event: Event) {
     });
     const empty = document.querySelector<HTMLElement>("[data-gallery-empty]");
     if (empty) empty.hidden = shown !== 0;
+    return;
+  }
+
+  const clip = target.closest<HTMLElement>("[data-video-toggle]");
+  if (clip) {
+    const video = clip.querySelector("video");
+    if (video) {
+      if (video.paused) void playVideo(video);
+      else video.pause();
+    }
     return;
   }
 
@@ -375,18 +450,14 @@ function onInput(event: Event) {
 }
 
 function onPointerOver(event: PointerEvent) {
-  const video = (event.target as HTMLElement | null)?.closest<HTMLVideoElement>("video[data-hover-play]");
+  const video = (event.target as HTMLElement | null)?.closest<HTMLVideoElement>("video[data-hover-play], video[data-inview-play]");
   if (!video || prefersReducedMotion()) return;
-  if (!video.getAttribute("src") && video.dataset.src) {
-    video.src = video.dataset.src;
-    video.load();
-  }
-  video.play().catch(() => {});
+  void playVideo(video);
 }
 
 function onPointerOut(event: PointerEvent) {
   const video = (event.target as HTMLElement | null)?.closest<HTMLVideoElement>("video[data-hover-play]");
-  if (!video) return;
+  if (!video || video.hasAttribute("data-inview-play")) return;
   const next = event.relatedTarget;
   if (next instanceof Node && video.contains(next)) return;
   video.pause();
@@ -394,7 +465,11 @@ function onPointerOut(event: PointerEvent) {
 
 function onScroll() {
   document.getElementById("site-header")?.classList.toggle("scrolled", window.scrollY > 24);
-  document.querySelector(".float-quote")?.classList.toggle("is-visible", window.scrollY > window.innerHeight * 0.7);
+  const floatQuote = document.querySelector(".float-quote");
+  const footer = document.querySelector(".site-footer");
+  const footerInView = footer ? footer.getBoundingClientRect().top < window.innerHeight - 12 : false;
+  floatQuote?.classList.toggle("is-visible", window.scrollY > window.innerHeight * 0.7 && !footerInView);
+  floatQuote?.classList.toggle("is-footer", footerInView);
   updateParallax();
 }
 
@@ -402,6 +477,7 @@ function boot(signal: AbortSignal) {
   closeLightbox();
   initReveal(signal);
   initHeroVideo();
+  initInviewVideos(signal);
   initEstimator(signal);
   initCompareSliders(signal);
   prefillQuote();

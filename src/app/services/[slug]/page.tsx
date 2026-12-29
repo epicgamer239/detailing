@@ -62,7 +62,9 @@ export default async function ServicePage({ params }: Props) {
                 </ul>
               </div>
             ))}
-            <p>Prices are starting points. The quote you receive is based on the vehicle in front of us.</p>
+            <p>{service.price == null
+              ? "Paint correction is quoted after the vehicle is inspected. The quote you receive is based on the vehicle in front of us."
+              : "Starting prices are for a sedan, coupe, or hatchback. Each larger vehicle-size category adds $20. The quote you receive is based on the vehicle in front of us."}</p>
           </div>
           <div>
             <img className="frame-photo" src={service.image} alt={service.imageAlt} width={1000} height={750} loading="lazy" style={{ objectPosition: photoFocus(service.image) }} />
